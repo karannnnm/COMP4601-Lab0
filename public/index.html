@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMP4601 Lab 1 - Product Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Product Management System</h1>
+        <p>COMP4601 Lab 1 - RESTful API Demo</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Search Products</h2>
+            <form id="search-form">
+                <div class="form-group">
+                    <label for="search-name">Search by Name:</label>
+                    <input type="text" id="search-name" placeholder="Enter product name...">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="search-instock">
+                        Show only in-stock products
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+                <button type="button" id="show-all-btn" class="btn">Show All</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Products</h2>
+            <div id="products-list" class="products-grid">
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Create New Product</h2>
+            <form id="create-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="create-name">Name:</label>
+                        <input type="text" id="create-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-price">Price ($):</label>
+                        <input type="number" id="create-price" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="create-dim-x">Dimension X:</label>
+                        <input type="number" id="create-dim-x" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-dim-y">Dimension Y:</label>
+                        <input type="number" id="create-dim-y" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="create-dim-z">Dimension Z:</label>
+                        <input type="number" id="create-dim-z" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="create-stock">Initial Stock:</label>
+                    <input type="number" id="create-stock" min="0" required>
+                </div>
+                <button type="submit" class="btn btn-success">Create Product</button>
+            </form>
+            <div id="create-result" class="result-box"></div>
+        </section>
+
+        <section class="card">
+            <h2>View Product by ID</h2>
+            <form id="view-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="view-id">Product ID:</label>
+                        <input type="number" id="view-id" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="view-format">Response Format:</label>
+                        <select id="view-format">
+                            <option value="json">JSON</option>
+                            <option value="html">HTML</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">View Product</button>
+            </form>
+            <div id="view-result" class="result-box"></div>
+        </section>
+
+        <section class="card">
+            <h2>Add Review</h2>
+            <form id="review-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="review-product-id">Product ID:</label>
+                        <input type="number" id="review-product-id" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-rating">Rating (1-10):</label>
+                        <input type="number" id="review-rating" min="1" max="10" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Submit Review</button>
+            </form>
+            <div id="review-result" class="result-box"></div>
+        </section>
+
+        <section class="card">
+            <h2>View Reviews for Product</h2>
+            <form id="reviews-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reviews-product-id">Product ID:</label>
+                        <input type="number" id="reviews-product-id" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviews-format">Response Format:</label>
+                        <select id="reviews-format">
+                            <option value="json">JSON</option>
+                            <option value="html">HTML</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">View Reviews</button>
+            </form>
+            <div id="reviews-result" class="result-box"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

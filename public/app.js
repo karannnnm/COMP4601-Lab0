@@ -1,3 +1,4 @@
+// Product elements
 const searchForm = document.getElementById('search-form');
 const searchName = document.getElementById('search-name');
 const searchInStock = document.getElementById('search-instock');
@@ -15,6 +16,23 @@ const reviewResult = document.getElementById('review-result');
 
 const reviewsForm = document.getElementById('reviews-form');
 const reviewsResult = document.getElementById('reviews-result');
+
+// Order elements
+const orderForm = document.getElementById('order-form');
+const orderResult = document.getElementById('order-result');
+const orderItemsContainer = document.getElementById('order-items-container');
+const addItemBtn = document.getElementById('add-item-btn');
+const refreshOrdersBtn = document.getElementById('refresh-orders-btn');
+const ordersList = document.getElementById('orders-list');
+const viewOrderForm = document.getElementById('view-order-form');
+const viewOrderResult = document.getElementById('view-order-result');
+
+// Tab elements
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabContents = document.querySelectorAll('.tab-content');
+
+// Store products for order dropdown
+let allProducts = [];
 
 // Helper function to display results
 function showResult(element, content, isError = false, isSuccess = false) {
@@ -265,6 +283,230 @@ reviewsForm.addEventListener('submit', async (e) => {
     } catch (error) {
         showResult(reviewsResult, { error: error.message }, true);
     }
+});
+
+// ==================== TAB SWITCHING ====================
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        
+        // Update active button
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Update active content
+        tabContents.forEach(content => {
+            content.classList.remove('active');
+            if (content.id === `${targetTab}-tab`) {
+                content.classList.add('active');
+            }
+        });
+        
+        // Load orders when switching to orders tab
+        if (targetTab === 'orders') {
+            loadOrders();
+            populateProductDropdowns();
+        }
+    });
+});
+
+// ==================== ORDER FUNCTIONS ====================
+
+// Populate product dropdowns for order form
+async function populateProductDropdowns() {
+    try {
+        const response = await fetch('/products');
+        allProducts = await response.json();
+        
+        document.querySelectorAll('.order-product-select').forEach(select => {
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- Select Product --</option>';
+            
+            allProducts.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} - $${product.price} (Stock: ${product.stock})`;
+                option.disabled = product.stock === 0;
+                select.appendChild(option);
+            });
+            
+            if (currentValue) {
+                select.value = currentValue;
+            }
+        });
+    } catch (error) {
+        console.error('Error loading products for dropdown:', error);
+    }
+}
+
+// Add new order item row
+addItemBtn.addEventListener('click', () => {
+    const newRow = document.createElement('div');
+    newRow.className = 'order-item-row';
+    newRow.innerHTML = `
+        <select class="order-product-select" required>
+            <option value="">-- Select Product --</option>
+        </select>
+        <input type="number" class="order-quantity" min="1" value="1" placeholder="Qty" required>
+        <button type="button" class="btn btn-remove" onclick="removeOrderItem(this)">Remove</button>
+    `;
+    orderItemsContainer.appendChild(newRow);
+    populateProductDropdowns();
+});
+
+// Remove order item row
+function removeOrderItem(button) {
+    const rows = orderItemsContainer.querySelectorAll('.order-item-row');
+    if (rows.length > 1) {
+        button.parentElement.remove();
+    } else {
+        showResult(orderResult, { error: 'Order must have at least one item' }, true);
+    }
+}
+
+// Submit order
+orderForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const customerName = document.getElementById('order-customer').value.trim();
+    const itemRows = orderItemsContainer.querySelectorAll('.order-item-row');
+    
+    const items = [];
+    itemRows.forEach(row => {
+        const productId = parseInt(row.querySelector('.order-product-select').value);
+        const quantity = parseInt(row.querySelector('.order-quantity').value);
+        
+        if (productId && quantity > 0) {
+            items.push({ productId, quantity });
+        }
+    });
+    
+    if (items.length === 0) {
+        showResult(orderResult, { error: 'Please select at least one product' }, true);
+        return;
+    }
+    
+    try {
+        const response = await fetch('/orders', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ customerName, items })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResult(orderResult, { 
+                message: 'Order placed successfully!', 
+                order: data 
+            }, false, true);
+            orderForm.reset();
+            // Reset to single item row
+            orderItemsContainer.innerHTML = `
+                <div class="order-item-row">
+                    <select class="order-product-select" required>
+                        <option value="">-- Select Product --</option>
+                    </select>
+                    <input type="number" class="order-quantity" min="1" value="1" placeholder="Qty" required>
+                    <button type="button" class="btn btn-remove" onclick="removeOrderItem(this)">Remove</button>
+                </div>
+            `;
+            populateProductDropdowns();
+            loadOrders();
+            // Refresh products to show updated stock
+            loadProducts();
+        } else {
+            showResult(orderResult, data, true);
+        }
+    } catch (error) {
+        showResult(orderResult, { error: error.message }, true);
+    }
+});
+
+// Load all orders
+async function loadOrders() {
+    try {
+        const response = await fetch('/orders');
+        const orders = await response.json();
+        
+        if (orders.length === 0) {
+            ordersList.innerHTML = '<p class="no-orders">No orders yet. Create one above!</p>';
+            return;
+        }
+        
+        ordersList.innerHTML = orders.map(order => `
+            <div class="order-item">
+                <h3>
+                    <span>Order #${order.id}</span>
+                    <span class="order-total">$${order.totalAmount}</span>
+                </h3>
+                <div class="order-details">
+                    <p><strong>Customer:</strong> ${escapeHtml(order.customerName)}</p>
+                    <p><strong>Items:</strong> ${order.itemCount} product(s)</p>
+                    <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+                </div>
+                <button class="btn btn-primary view-order-btn" onclick="viewOrderDetails(${order.id})">View Details</button>
+            </div>
+        `).join('');
+    } catch (error) {
+        ordersList.innerHTML = `<p class="no-orders">Error loading orders: ${error.message}</p>`;
+    }
+}
+
+// View specific order details
+async function viewOrderDetails(orderId) {
+    document.getElementById('view-order-id').value = orderId;
+    viewOrderForm.dispatchEvent(new Event('submit'));
+}
+
+// View order form submit
+viewOrderForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const orderId = document.getElementById('view-order-id').value;
+    
+    try {
+        const response = await fetch(`/orders/${orderId}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Format nice display
+            const itemsHtml = data.items.map(item => `
+                <div class="order-summary-item">
+                    <span>${escapeHtml(item.productName)} x ${item.quantity}</span>
+                    <span>$${item.subtotal}</span>
+                </div>
+            `).join('');
+            
+            const summaryHtml = `
+                <div class="order-summary">
+                    <h4>Order #${data.id} - ${escapeHtml(data.customerName)}</h4>
+                    <p><strong>Date:</strong> ${new Date(data.createdAt).toLocaleString()}</p>
+                    <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #c6f6d5;">
+                    ${itemsHtml}
+                    <div class="order-summary-total">
+                        Total: $${data.totalAmount}
+                    </div>
+                </div>
+            `;
+            
+            viewOrderResult.classList.remove('error', 'success');
+            viewOrderResult.classList.add('show');
+            viewOrderResult.innerHTML = summaryHtml;
+        } else {
+            showResult(viewOrderResult, data, true);
+        }
+    } catch (error) {
+        showResult(viewOrderResult, { error: error.message }, true);
+    }
+});
+
+// Refresh orders button
+refreshOrdersBtn.addEventListener('click', () => {
+    loadOrders();
+    populateProductDropdowns();
 });
 
 // Initial load

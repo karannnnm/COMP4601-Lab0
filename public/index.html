@@ -3,16 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COMP4601 Lab 1 - Product Management</title>
+    <title>COMP4601 Lab 2 - E-Commerce System</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <header>
-        <h1>Product Management System</h1>
-        <p>COMP4601 Lab 1 - RESTful API Demo</p>
+        <h1>E-Commerce System</h1>
+        <p>COMP4601 Lab 2 - RESTful API with MongoDB</p>
     </header>
+    
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="products">Products</button>
+        <button class="tab-btn" data-tab="orders">Orders</button>
+    </nav>
 
     <main>
+        <!-- PRODUCTS TAB -->
+        <div id="products-tab" class="tab-content active">
+        
         <section class="card">
             <h2>Search Products</h2>
             <form id="search-form">
@@ -132,6 +140,61 @@
             </form>
             <div id="reviews-result" class="result-box"></div>
         </section>
+        
+        </div><!-- End Products Tab -->
+
+        <!-- ORDERS TAB -->
+        <div id="orders-tab" class="tab-content">
+        
+        <section class="card">
+            <h2>Create New Order</h2>
+            <form id="order-form">
+                <div class="form-group">
+                    <label for="order-customer">Customer Name:</label>
+                    <input type="text" id="order-customer" placeholder="Enter your name..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Order Items:</label>
+                    <div id="order-items-container">
+                        <div class="order-item-row">
+                            <select class="order-product-select" required>
+                                <option value="">-- Select Product --</option>
+                            </select>
+                            <input type="number" class="order-quantity" min="1" value="1" placeholder="Qty" required>
+                            <button type="button" class="btn btn-remove" onclick="removeOrderItem(this)">Remove</button>
+                        </div>
+                    </div>
+                    <button type="button" id="add-item-btn" class="btn btn-secondary">+ Add Another Item</button>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Place Order</button>
+            </form>
+            <div id="order-result" class="result-box"></div>
+        </section>
+
+        <section class="card">
+            <h2>All Orders</h2>
+            <button type="button" id="refresh-orders-btn" class="btn btn-primary">Refresh Orders</button>
+            <div id="orders-list" class="orders-grid">
+                <p class="no-orders">No orders yet. Create one above!</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>View Order by ID</h2>
+            <form id="view-order-form">
+                <div class="form-group">
+                    <label for="view-order-id">Order ID:</label>
+                    <input type="number" id="view-order-id" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">View Order</button>
+            </form>
+            <div id="view-order-result" class="result-box"></div>
+        </section>
+        
+        </div><!-- End Orders Tab -->
+
     </main>
 
     <script src="app.js"></script>
